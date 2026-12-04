@@ -34,7 +34,7 @@ export default function ScrollToTop() {
         sx={{
           position: 'fixed',
           bottom: 24,
-          right: 24,
+          left: 24,
           zIndex: 1000,
           boxShadow: '0 4px 14px rgba(11, 60, 125, 0.4)',
         }}

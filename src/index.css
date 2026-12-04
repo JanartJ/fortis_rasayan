@@ -168,3 +168,70 @@ body {
   box-shadow: 0 6px 20px rgba(11, 60, 125, 0.6);
   transform: translateY(-2px);
 }
+
+.whatsapp-float {
+  position: fixed;
+  width: 60px;
+  height: 60px;
+  bottom: 25px;
+  right: 25px;
+  background: #0B3C7D;
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  z-index: 9999;
+  box-shadow: 0 5px 20px rgba(11, 60, 125, 0.35);
+  animation: whatsappJump 2s infinite;
+  transition: all 0.3s ease;
+}
+
+.whatsapp-float:hover {
+  background: #1559A6;
+  color: #ffffff;
+  transform: scale(1.12);
+  animation-play-state: paused;
+}
+
+@keyframes whatsappJump {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-12px);
+  }
+  60% {
+    transform: translateY(-6px);
+  }
+}
+
+.whatsapp-tooltip {
+  position: absolute;
+  right: 72px;
+  background: #0B3C7D;
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: 0.3s ease;
+}
+
+.whatsapp-float:hover .whatsapp-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 600px) {
+  .whatsapp-float {
+    width: 54px;
+    height: 54px;
+    bottom: 20px;
+    right: 18px;
+  }
+}

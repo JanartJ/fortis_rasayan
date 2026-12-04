@@ -38,7 +38,7 @@ export default function ContactPage() {
     quantity: '',
     message: ''
   });
-
+  const [id, setId] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -48,7 +48,15 @@ export default function ContactPage() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const encodeForGoogleForms = (str) => {
+    return encodeURIComponent(str).replace(/%20/g, "+");
+  };
+
   const handleSubmit = (e) => {
+
+    let rf_id = `FR-CH-${Date.now().toString().slice(-8)}`;
+    setId(rf_id);
+
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.phone) {
       setError('Please provide your Name, Email, and Phone number.');
@@ -57,12 +65,48 @@ export default function ContactPage() {
 
     setLoading(true);
     setError('');
-
-    // Simulate enquiry submission
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 800);
+  
+    const SENDURL = `https://docs.google.com/forms/d/e/1FAIpQLSfl7zhVm7qbvQ9GZN8TxeRPa50h99icgFhlYRmVdjMOUQlX9g/formResponse?entry.152844224=${encodeForGoogleForms(
+      formData.name
+    )}&entry.1036183200=${encodeForGoogleForms(
+      formData.company
+    )}&entry.663063611=${encodeForGoogleForms(
+      formData.email
+    )}&entry.1114699073=${encodeForGoogleForms(
+      formData.phone
+    )}&entry.1834499380=${encodeForGoogleForms(
+      formData.product
+    )}&entry.136063927=${encodeForGoogleForms(
+      formData.quantity
+    )}&entry.730622367=${encodeForGoogleForms(
+      formData.message
+    )}&entry.1687224780=${encodeForGoogleForms(
+      rf_id
+    )}`;
+  
+    // console.log("SENDURL",SENDURL);
+    
+    fetch(SENDURL, {
+      method: "POST",
+      mode: "no-cors",
+    })
+      .then(() => {
+        setLoading(false);
+        setSubmitted(true);
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          product: "",
+          quantity: "",
+          message: "",
+        });
+      })
+      .catch((error) => {
+        console.error("Error submitting form:", error);
+        setLoading(false);
+        setError("Something went wrong. Please try again.");
+      });
   };
 
   const handleReset = () => {
@@ -119,7 +163,7 @@ export default function ContactPage() {
       </Box>
 
       {/* 2. Main Content Grid */}
-      <Container maxWidth="lg" sx={{ mt: -4, position: 'relative', zIndex: 10 }}>
+      <Container maxWidth="lg" sx={{ pt: { xs: 8, md: 12 }, position: 'relative', zIndex: 10 }}>
         <Grid container spacing={4}>
           {/* Left: Contact Info & Address */}
           <Grid item xs={12} md={5}>
@@ -336,8 +380,26 @@ export default function ContactPage() {
                     <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
                       Enquiry Reference ID:
                     </Typography>
-                    <Typography variant="h6" sx={{ fontWeight: 800, color: '#0B3C7D', letterSpacing: '0.06em' }}>
-                      FR-CH-{Math.floor(100000 + Math.random() * 900000)}
+                    {/* <Typography variant="h6" sx={{ fontWeight: 800, color: '#0B3C7D', letterSpacing: '0.06em' }}>
+                      {id}
+                    </Typography> */}
+                    <Typography
+                      variant="subtitle2"
+                      onClick={() => {
+                        navigator.clipboard.writeText(id);
+                        alert("Reference ID copied!");
+                      }}
+                      sx={{
+                        fontWeight: 700,
+                        color: '#0B3C7D',
+                        letterSpacing: '0.05em',
+                        cursor: 'pointer',
+                        '&:hover': {
+                          textDecoration: 'underline',
+                        },
+                      }}
+                    >
+                      {id} 📋
                     </Typography>
                   </Box>
 

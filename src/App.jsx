@@ -10,6 +10,7 @@ import ContactPage from './pages/ContactPage';
 import EnquiryModal from './components/EnquiryModal';
 import ProductDetailModal from './components/ProductDetailModal';
 import ScrollToTop from './components/ScrollToTop';
+import WhatsAppButton from './components/whatsappButton';
 
 function App() {
   const [activePage, setActivePage] = useState('home');
@@ -105,6 +106,7 @@ function App() {
           {renderActivePage()}
         </Box>
 
+        <WhatsAppButton/>
         {/* Footer */}
         <Footer
           setActivePage={setActivePage}

@@ -29,7 +29,7 @@ export default function EnquiryModal({ open, onClose, initialProduct = null }) {
     quantity: '',
     message: '',
   });
-
+  const [id, setId] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -55,23 +55,70 @@ export default function EnquiryModal({ open, onClose, initialProduct = null }) {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const encodeForGoogleForms = (str) => {
+    return encodeURIComponent(str).replace(/%20/g, "+");
+  };
+
+
   const handleSubmit = (e) => {
+
+    let rf_id = `FR-CH-${Date.now().toString().slice(-8)}`;
+    setId(rf_id);
+
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.phone) {
-      setError('Please fill in all required fields (Name, Email, Phone).');
+      setError('Please provide your Name, Email, and Phone number.');
       return;
     }
 
     setLoading(true);
     setError('');
+  
+    const SENDURL = `https://docs.google.com/forms/d/e/1FAIpQLSfl7zhVm7qbvQ9GZN8TxeRPa50h99icgFhlYRmVdjMOUQlX9g/formResponse?entry.152844224=${encodeForGoogleForms(
+      formData.name
+    )}&entry.1036183200=${encodeForGoogleForms(
+      formData.company
+    )}&entry.663063611=${encodeForGoogleForms(
+      formData.email
+    )}&entry.1114699073=${encodeForGoogleForms(
+      formData.phone
+    )}&entry.1834499380=${encodeForGoogleForms(
+      formData.productName
+    )}&entry.136063927=${encodeForGoogleForms(
+      formData.quantity
+    )}&entry.730622367=${encodeForGoogleForms(
+      formData.message
+    )}&entry.1687224780=${encodeForGoogleForms(
+      rf_id
+    )}`;
+  
+    // console.log("SENDURL",SENDURL);
+    
+    fetch(SENDURL, {
+      method: "POST",
+      mode: "no-cors",
+    })
+      .then(() => {
+        setLoading(false);
+        setSubmitted(true);
+        setFormData({
+          name: "",
+          email: "",
+          phone: "",
+          product: "",
+          quantity: "",
+          message: "",
+        });
+      })
+      .catch((error) => {
+        console.error("Error submitting form:", error);
+        setLoading(false);
+        setError("Something went wrong. Please try again.");
+      });
 
-    // Simulate backend processing
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 900);
+    // setLoading(false);
+    // setSubmitted(true);
   };
-
   const handleReset = () => {
     setSubmitted(false);
     setFormData({
@@ -127,8 +174,26 @@ export default function EnquiryModal({ open, onClose, initialProduct = null }) {
               <Typography variant="caption" sx={{ color: '#475569', display: 'block' }}>
                 Enquiry Reference ID:
               </Typography>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#0B3C7D', letterSpacing: '0.05em' }}>
-                FR-ENQ-2026-{Math.floor(100000 + Math.random() * 900000)}
+              {/* <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#0B3C7D', letterSpacing: '0.05em' }}>
+                {id}
+              </Typography> */}
+              <Typography
+                variant="subtitle2"
+                onClick={() => {
+                  navigator.clipboard.writeText(id);
+                  alert("Reference ID copied!");
+                }}
+                sx={{
+                  fontWeight: 700,
+                  color: '#0B3C7D',
+                  letterSpacing: '0.05em',
+                  cursor: 'pointer',
+                  '&:hover': {
+                    textDecoration: 'underline',
+                  },
+                }}
+              >
+                {id} 📋
               </Typography>
             </Box>
             <Box>
